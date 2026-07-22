@@ -1,0 +1,37 @@
+<mat-toolbar color="primary" class="shell-toolbar">
+  <button mat-icon-button (click)="toggle()" aria-label="Apri/chiudi menu">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span class="shell-title">Workflow</span>
+  <span class="shell-spacer"></span>
+  <app-task-widget />
+  <span class="shell-env">{{ dataMode }}</span>
+</mat-toolbar>
+
+<mat-sidenav-container class="shell-container">
+  <mat-sidenav
+    class="shell-sidenav"
+    mode="side"
+    [opened]="opened()"
+    [disableClose]="true"
+  >
+    <mat-nav-list>
+      @for (item of menu; track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [activated]="rla.isActive"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

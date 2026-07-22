@@ -1,0 +1,35 @@
+# Whitelist: entra nel repository SOLO ciò che appartiene a questo progetto.
+# Qualsiasi altra cartella presente nella directory di lavoro resta fuori
+# per costruzione (materiale locale, codice di terze parti, ecc.).
+/*
+!/.gitignore
+!/README.md
+!/GUIDA.md
+!/ROADMAP.md
+!/start.sh
+!/stop.sh
+!/backend/
+!/workflow-app/
+
+# --- Segreti / configurazione locale ---
+backend/.env
+*.pem
+*.key
+
+# --- Database locale (SQLite di default) ---
+backend/*.db
+
+# --- Python (backend) ---
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Node / Angular (frontend) ---
+node_modules/
+dist/
+.angular/
+
+# --- Sistema / editor ---
+.DS_Store
+*.log

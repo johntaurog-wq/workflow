@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.shell-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.shell-title {
+  font-weight: 500;
+}
+
+.shell-spacer {
+  flex: 1 1 auto;
+}
+
+.shell-env {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.shell-container {
+  // toolbar alta 64px (56 su mobile)
+  height: calc(100vh - 64px);
+}
+
+.shell-sidenav {
+  width: 240px;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.shell-content {
+  padding: 24px;
+  box-sizing: border-box;
+}

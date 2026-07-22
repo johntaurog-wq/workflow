@@ -1,0 +1,123 @@
+<mat-card class="process-card">
+  <mat-card-header>
+    <mat-card-title>Processi</mat-card-title>
+    <mat-card-subtitle>Catalogo delle definizioni di processo deployate</mat-card-subtitle>
+  </mat-card-header>
+
+  <div class="process-filters">
+    <mat-form-field appearance="outline" class="filter-key">
+      <mat-label>Chiave processo</mat-label>
+      <input
+        matInput
+        [ngModel]="keyFilter()"
+        (ngModelChange)="applyKey($event)"
+        placeholder="Filtra per processKey…"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-version">
+      <mat-label>Versione</mat-label>
+      <input
+        matInput
+        type="number"
+        [ngModel]="versionFilter()"
+        (ngModelChange)="applyVersion($event)"
+        placeholder="es. 2"
+      />
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <div class="progress-placeholder"></div>
+  }
+
+  <table mat-table [dataSource]="processes()" matSort (matSortChange)="onSort($event)" class="process-table">
+    <ng-container matColumnDef="processName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="processName">Processo</th>
+      <td mat-cell *matCellDef="let p">{{ p.processName || p.processId }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="processKey">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="processKey">Chiave</th>
+      <td mat-cell *matCellDef="let p">{{ p.processKey || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="version">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="version">Versione</th>
+      <td mat-cell *matCellDef="let p">
+        v{{ p.version ?? 1 }}
+        @if (!isStartable(p)) {
+          <mat-icon
+            class="superseded"
+            matTooltip="Esiste una versione più recente"
+            inline
+          >history</mat-icon>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="deployedAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="deployedAt">Deploy</th>
+      <td mat-cell *matCellDef="let p">{{ formatDate(p.deployedAt) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-col">Azioni</th>
+      <td mat-cell *matCellDef="let p" class="actions-col">
+        <button
+          mat-icon-button
+          color="primary"
+          [matTooltip]="isStartable(p) ? 'Avvia processo' : 'Versione superata: avvia la più recente'"
+          [disabled]="!isStartable(p)"
+          (click)="start(p)"
+        >
+          <mat-icon>play_arrow</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Vedi BPMN"
+          (click)="viewXml(p)"
+        >
+          <mat-icon>schema</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Modifica e pubblica nuova versione"
+          (click)="editProcess(p)"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          color="warn"
+          matTooltip="Elimina"
+          (click)="confirmDelete(p)"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+
+  @if (!loading() && processes().length === 0) {
+    <div class="empty-state">
+      <mat-icon>inbox</mat-icon>
+      <p>Nessun processo trovato</p>
+    </div>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPage($event)"
+    showFirstLastButtons
+  />
+</mat-card>

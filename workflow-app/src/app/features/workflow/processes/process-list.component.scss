@@ -1,0 +1,43 @@
+.process-card {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.process-filters {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 16px 0 0;
+}
+
+.filter-key {
+  flex: 1 1 320px;
+}
+
+.progress-placeholder {
+  height: 4px;
+}
+
+.process-table {
+  width: 100%;
+}
+
+.actions-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 0;
+  color: rgba(0, 0, 0, 0.45);
+
+  mat-icon {
+    font-size: 40px;
+    height: 40px;
+    width: 40px;
+  }
+}

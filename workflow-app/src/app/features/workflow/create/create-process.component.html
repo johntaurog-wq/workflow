@@ -1,0 +1,37 @@
+<div class="editor">
+  <mat-toolbar class="editor-toolbar">
+    <span class="editor-title">Crea processo</span>
+    <span class="spacer"></span>
+
+    <button mat-icon-button matTooltip="Zoom +" (click)="zoomIn()">
+      <mat-icon>zoom_in</mat-icon>
+    </button>
+    <button mat-icon-button matTooltip="Zoom −" (click)="zoomOut()">
+      <mat-icon>zoom_out</mat-icon>
+    </button>
+    <button mat-icon-button matTooltip="Adatta alla vista" (click)="fit()">
+      <mat-icon>fit_screen</mat-icon>
+    </button>
+
+    <button mat-button (click)="newDiagram()">
+      <mat-icon>note_add</mat-icon> Nuovo
+    </button>
+    <button mat-button (click)="download()">
+      <mat-icon>download</mat-icon> Scarica
+    </button>
+    <button mat-flat-button color="primary" (click)="saveAndUpload()">
+      <mat-icon>cloud_upload</mat-icon> Salva e carica
+    </button>
+  </mat-toolbar>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <div class="progress-placeholder"></div>
+  }
+
+  <div class="editor-body">
+    <div #canvas class="bpmn-canvas"></div>
+    <div #properties class="bpmn-properties"></div>
+  </div>
+</div>

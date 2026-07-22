@@ -1,0 +1,154 @@
+.detail {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.titles h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.titles .subtitle {
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 0.85rem;
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+// chip di stato (verde=completato, azzurro=corrente) coerente col diagramma
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 15px;
+    height: 15px;
+    width: 15px;
+  }
+}
+.chip-active {
+  color: #0277bd;
+  background: #0091ea1a;
+  border-color: #0091ea;
+}
+.chip-completed {
+  color: #1b7e3c;
+  background: #00c8531a;
+  border-color: #00c853;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 500;
+  padding: 8px 4px;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.6);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.dot.completed {
+  background: #00c85380;
+  border: 1px solid #00c853;
+}
+.dot.active {
+  background: #0091ea80;
+  border: 1px solid #0091ea;
+}
+
+.diagram-card {
+  padding: 8px;
+}
+
+.viewer-host {
+  height: 60vh;
+  min-height: 360px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.side-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.side-table {
+  width: 100%;
+}
+
+.empty {
+  padding: 24px 16px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+// su schermi stretti: una colonna sola
+@media (max-width: 900px) {
+  .detail-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- pannello avanzamento (step) --- */
+.side-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 0;
+}
+.side-header .card-title-text {
+  font-weight: 500;
+}
+.side-header .spacer {
+  flex: 1 1 auto;
+}
+.side-filters {
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 0;
+}
+.side-filters .f-status {
+  width: 130px;
+}
+.side-filters .f-name {
+  flex: 1 1 auto;
+}

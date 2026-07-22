@@ -1,0 +1,183 @@
+<mat-card class="tasklist-card">
+  <mat-card-header>
+    <mat-card-title>Task</mat-card-title>
+    <mat-card-subtitle>Lista dei task di workflow</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-tab-group
+    [selectedIndex]="selectedTab()"
+    (selectedIndexChange)="onTab($event)"
+  >
+    @for (tab of tabs; track tab.kind) {
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span
+            [matBadge]="countFor(tab)"
+            [matBadgeHidden]="countFor(tab) === 0"
+            matBadgeOverlap="false"
+            matBadgeSize="small"
+            matBadgeColor="primary"
+          >
+            {{ tab.label }}
+          </span>
+        </ng-template>
+      </mat-tab>
+    }
+  </mat-tab-group>
+
+  <div class="tasklist-filters">
+    <mat-form-field appearance="outline" class="filter-status">
+      <mat-label>Stato</mat-label>
+      <mat-select
+        [value]="statusFilter()"
+        (valueChange)="applyStatus($event)"
+      >
+        @for (opt of statusOptions; track opt.value) {
+          <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-name">
+      <mat-label>Nome task</mat-label>
+      <input
+        matInput
+        [ngModel]="nameFilter()"
+        (ngModelChange)="applyName($event)"
+        placeholder="Cerca per nome…"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-key">
+      <mat-label>Processo (key)</mat-label>
+      <input
+        matInput
+        [ngModel]="processKeyFilter()"
+        (ngModelChange)="applyProcessKey($event)"
+        placeholder="es. evaluation"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-date">
+      <mat-label>Creato dopo</mat-label>
+      <input matInput type="date" (change)="applyDate($any($event.target).value)" />
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <div class="progress-placeholder"></div>
+  }
+
+  <table mat-table [dataSource]="tasks()" matSort (matSortChange)="onSort($event)" class="tasklist-table">
+    <ng-container matColumnDef="taskName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="taskName">Task</th>
+      <td mat-cell *matCellDef="let t">{{ t.taskName }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="processKey">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="processKey">Processo</th>
+      <td mat-cell *matCellDef="let t">{{ t.processKey || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="created">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="created">Creato</th>
+      <td mat-cell *matCellDef="let t">{{ formatDate(t.created) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Stato</th>
+      <td mat-cell *matCellDef="let t">
+        <mat-chip [highlighted]="t.status === 'ACTIVE'">
+          {{ t.status || '—' }}
+        </mat-chip>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="assignee">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="assignee">Assegnatario</th>
+      <td mat-cell *matCellDef="let t">{{ t.assignee || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="duration">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="duration">Durata</th>
+      <td mat-cell *matCellDef="let t">{{ formatDuration(t.duration) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="candidates">
+      <th mat-header-cell *matHeaderCellDef>Candidati</th>
+      <td mat-cell *matCellDef="let t">
+        <span class="candidates" matTooltip="Utenti candidati">
+          <mat-icon inline>person</mat-icon>
+          {{ t.taskCandidateUsers.length }}
+        </span>
+        <span class="candidates" matTooltip="Gruppi candidati">
+          <mat-icon inline>group</mat-icon>
+          {{ t.taskGroupUsers.length }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-col">Azioni</th>
+      <td mat-cell *matCellDef="let t" class="actions-col">
+        @if (!t.assignee) {
+          <button
+            mat-icon-button
+            color="primary"
+            matTooltip="Prendi in carico"
+            (click)="claim(t)"
+          >
+            <mat-icon>how_to_reg</mat-icon>
+          </button>
+        }
+        <button
+          mat-icon-button
+          color="primary"
+          [matTooltip]="'Esegui (' + (t.typeOf[0] || 'manual') + ')'"
+          [disabled]="t.status === 'COMPLETED'"
+          (click)="execute(t)"
+        >
+          <mat-icon>play_circle</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Completa (debug)"
+          [disabled]="t.status === 'COMPLETED'"
+          (click)="completeDebug(t)"
+        >
+          <mat-icon>bug_report</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Rifiuta / riassegna"
+          [disabled]="!canRefuse(t)"
+          (click)="refuse(t)"
+        >
+          <mat-icon>person_remove</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+
+  @if (!loading() && tasks().length === 0) {
+    <div class="empty-state">
+      <mat-icon>inbox</mat-icon>
+      <p>Nessun task trovato</p>
+    </div>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPage($event)"
+    showFirstLastButtons
+  />
+</mat-card>

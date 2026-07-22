@@ -1,0 +1,194 @@
+<h1 class="page-title">Dashboard</h1>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="summary">
+  <mat-card class="summary-card active">
+    <div class="value">{{ totalActive() }}</div>
+    <div class="label">Attivi</div>
+  </mat-card>
+  <mat-card class="summary-card completed">
+    <div class="value">{{ totalCompleted() }}</div>
+    <div class="label">Completati</div>
+  </mat-card>
+  <mat-card class="summary-card pie-card">
+    <div class="pie" [style.background]="pieStyle()">
+      <div class="pie-hole">{{ activePct() }}%</div>
+    </div>
+    <div class="legend">
+      <span><i class="dot active"></i>Attivi</span>
+      <span><i class="dot completed"></i>Completati</span>
+    </div>
+  </mat-card>
+</div>
+
+<h2 class="section-title">Per processo</h2>
+<div class="grid">
+  @for (s of stats(); track s.name) {
+    <mat-card class="stat-card">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>account_tree</mat-icon>
+        <mat-card-title>{{ s.name }}</mat-card-title>
+        <mat-card-subtitle>{{ s.total }} istanze</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="bar">
+          <span class="bar-active" [style.flex]="s.active" [matTooltip]="s.active + ' attivi'"></span>
+          <span class="bar-completed" [style.flex]="s.completed" [matTooltip]="s.completed + ' completati'"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot active"></i>{{ s.active }} attivi</span>
+          <span><i class="dot completed"></i>{{ s.completed }} completati</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
+
+<mat-card class="instances-card">
+  <div class="instances-header">
+    <h2 class="section-title">Istanze</h2>
+    <mat-button-toggle-group
+      [value]="statusFilter()"
+      (change)="applyStatus($event.value)"
+      hideSingleSelectionIndicator
+    >
+      @for (opt of statusOptions; track opt.value) {
+        <mat-button-toggle [value]="opt.value">{{ opt.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </div>
+
+  <div class="instances-filters">
+    <mat-form-field appearance="outline" class="filter-name">
+      <mat-label>Nome / chiave</mat-label>
+      <input
+        matInput
+        [ngModel]="nameFilter()"
+        (ngModelChange)="applyName($event)"
+        placeholder="Cerca…"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="filter-date">
+      <mat-label>Da</mat-label>
+      <input matInput type="date" (change)="applyDateFrom($any($event.target).value)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="filter-date">
+      <mat-label>A</mat-label>
+      <input matInput type="date" (change)="applyDateTo($any($event.target).value)" />
+    </mat-form-field>
+  </div>
+
+  @if (loadingInstances()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <div class="progress-placeholder"></div>
+  }
+
+  <table mat-table [dataSource]="instances()" matSort (matSortChange)="onSort($event)" class="instances-table">
+    <ng-container matColumnDef="processName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="processName">Processo</th>
+      <td mat-cell *matCellDef="let r">{{ r.processName || r.processKey }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Stato</th>
+      <td mat-cell *matCellDef="let r">
+        <span
+          class="status-chip"
+          [class.chip-active]="r.status === 'ACTIVE'"
+          [class.chip-completed]="r.status === 'COMPLETED'"
+        >
+          <mat-icon inline>{{ r.status === 'ACTIVE' ? 'timelapse' : 'check_circle' }}</mat-icon>
+          {{ r.status === 'ACTIVE' ? 'In corso' : 'Completato' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="startedBy">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="startedBy">Avviato da</th>
+      <td mat-cell *matCellDef="let r">{{ r.startedBy || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="assignee">
+      <th mat-header-cell *matHeaderCellDef>Assegnatario</th>
+      <td mat-cell *matCellDef="let r">
+        @if (r.status === 'ACTIVE' && r.activeTaskId) {
+          <div class="assignee-edit">
+            <input
+              class="assignee-input"
+              type="text"
+              [value]="r.assignee || ''"
+              placeholder="—"
+              [matAutocomplete]="auto"
+              (input)="onAssigneeSearch($any($event.target).value)"
+              (focus)="onAssigneeSearch($any($event.target).value)"
+            />
+            <mat-autocomplete #auto (optionSelected)="assign(r, $event.option.value)">
+              @for (u of userOptions(); track u.username) {
+                <mat-option [value]="u.username">
+                  {{ u.displayName || u.username }}
+                </mat-option>
+              }
+            </mat-autocomplete>
+            @if (r.assignee) {
+              <button
+                mat-icon-button
+                matTooltip="Rimuovi assegnazione"
+                (click)="assign(r, null)"
+              >
+                <mat-icon>person_remove</mat-icon>
+              </button>
+            }
+          </div>
+        } @else {
+          {{ r.assignee || '—' }}
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="startTime">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="startTime">Inizio</th>
+      <td mat-cell *matCellDef="let r">{{ formatDate(r.startTime) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="duration">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="duration">Durata</th>
+      <td mat-cell *matCellDef="let r">{{ formatDuration(r.duration) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-col">Azioni</th>
+      <td mat-cell *matCellDef="let r" class="actions-col">
+        <a
+          mat-icon-button
+          color="primary"
+          matTooltip="Dettaglio / stato"
+          [routerLink]="['/processes', r.processId]"
+          [queryParams]="{ name: r.processName, instanceId: r.instanceId }"
+        >
+          <mat-icon>open_in_new</mat-icon>
+        </a>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="instanceColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: instanceColumns"></tr>
+  </table>
+
+  @if (!loadingInstances() && instances().length === 0) {
+    <div class="empty">Nessuna istanza per il filtro selezionato.</div>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPage($event)"
+    showFirstLastButtons
+  />
+</mat-card>

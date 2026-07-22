@@ -1,0 +1,61 @@
+// L'editor occupa tutta l'area di contenuto della shell (meno il padding 24px).
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px - 48px);
+  min-height: 480px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.editor-toolbar {
+  background: #fafafa;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  gap: 4px;
+}
+
+.editor-title {
+  font-weight: 500;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.progress-placeholder {
+  height: 4px;
+}
+
+.editor-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.bpmn-canvas {
+  flex: 1 1 auto;
+  height: 100%;
+  // sfondo a griglia tipico degli editor BPMN
+  background-color: #fff;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bpmn-properties {
+  width: 320px;
+  flex: 0 0 320px;
+  height: 100%;
+  overflow-y: auto;
+  border-left: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fbfbfb;
+}
+
+// la palette di bpmn-js è posizionata in alto a sinistra del canvas
+:host ::ng-deep .djs-palette {
+  top: 12px;
+  left: 12px;
+}
